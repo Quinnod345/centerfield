@@ -1,0 +1,10 @@
+# SwiftPM / Xcode build products
+.build/
+.swiftpm/
+DerivedData/
+*.xcuserdata/
+*.xcuserstate
+
+# macOS / iCloud / toolchain cruft
+.DS_Store
+xcrun_db
