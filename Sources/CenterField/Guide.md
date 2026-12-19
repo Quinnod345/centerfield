@@ -148,7 +148,7 @@ The receiver has to appear as an audio output on the Mac. Some receivers and gro
 
 Choosing a system output can also move playback from other apps. If the same music plays twice, check the original app and the cables reaching the receiver.
 
-> Wireless audio can arrive well after a wired speaker. Measure the room again after reconnecting or changing a group. For a live microphone, monitor on wired headphones.
+> Wireless audio can arrive well after a wired speaker. An AirPlay speaker settles on a new delay each time it connects. A room measured with a microphone follows that change by itself. Measure again after changing which receiver or group the Mac plays to. For a live microphone, monitor on wired headphones.
 
 ## Build a listening room
 
@@ -196,7 +196,7 @@ When the same kick drum sounds twice, delay the earlier speaker until both hits 
 
 If the left speaker takes 12 ms and the right takes 32 ms, the left needs 20 ms of delay. Adding the same delay to both moves the whole mix later. It won’t change their alignment.
 
-The room keeps the devices on a common clock while they play. If every channel uses Auto sync, the estimates update together when all the devices reconnect and report reliable delays. Manual edits and microphone measurements stay fixed. Measure after changing the output mode, moving speakers or regrouping wireless devices.
+The room keeps the devices on a common clock while they play. If every channel uses Auto sync, the estimates update together when all the devices reconnect and report reliable delays. Manual edits and microphone measurements stay fixed, with one exception: a measured AirPlay speaker moves with the delay it reports, so the room stays in step when it reconnects. Measure after changing the output mode, moving speakers or regrouping wireless devices.
 
 ### Adjust one channel
 
@@ -213,7 +213,7 @@ Use a microphone to compare when sound actually arrives and how loud each speake
 1. In Listening Room, test the assignments in Layout. A microphone at one point can compare arrival times and levels, but it can’t tell left from right.
 2. Stop desk audio and pause music, calls and recordings. Set a low listening volume. Place the microphone at ear height at your usual seat. Turn off noise suppression, automatic gain and input monitoring if you can.
 3. Open Measure. Choose the physical microphone and its input channel. Keep the room quiet and the microphone still.
-4. Check the estimated time, then click Play sweeps and measure. Allow microphone access if macOS asks. Each speaker plays two short sweeps. Stay still until the countdown ends. Press Escape or click Cancel measurement to stop.
+4. Check the estimated time, then click Play sweeps and measure. Allow microphone access if macOS asks. Each speaker plays two short sweeps. A speaker the microphone can barely hear, such as one in another room, is then swept again several times and louder. Its timing is kept only when those sweeps agree, and its level is left out so the speakers beside you aren’t turned down to match it. Stay still until the countdown ends. Press Escape or click Cancel measurement to stop.
 5. Review Timing. Apply room only when the readings make sense. Restart desk audio to hear the result.
 
 ### Check for swapped cables

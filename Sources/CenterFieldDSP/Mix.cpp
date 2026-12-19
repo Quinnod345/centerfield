@@ -526,7 +526,7 @@ CFStudio *cf_studio() { return new CFStudio{}; }
 bool cf_probe_segment(CFStudio *s, int out, int channel, int mic, const float *data, int frames, int tail) {
     if (s->running.load() || !valid(out, CFMaxOutputs) || !valid(channel, s->live.outputs[out].channels) ||
         !valid(mic, s->live.inputs[0].channels) || !data || frames < 1 || frames > 2 * CFSampleRate ||
-        tail < 1 || tail > 6 * CFSampleRate || s->probes.segments.size() >= CFMaxOutputs * 2) return false;
+        tail < 1 || tail > 6 * CFSampleRate || s->probes.segments.size() >= CFMaxProbes) return false;
     return s->probes.append(out, channel, mic, data, frames, tail);
 }
 bool cf_tick(CFStudio *s, int out, int channel, int frame, const float *data, int frames) {

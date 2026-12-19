@@ -24,6 +24,8 @@ Press **⌘O** and choose a receiver under AirPlay. For a missing receiver, **Fi
 
 A receiver needs to expose an audio device on this Mac. If macOS lists a receiver but never connects to it, the Mac may not be able to reach it on the network: some routers keep their 6 GHz band apart from the bands a speaker uses. Turning off Wi-Fi 6E mode for that network in Wi-Fi settings moves the Mac to a band they share. A group presented as one stereo pair has two channels available to the mixer. CenterField leaves the system default alone. Changing the receiver in macOS can change where other apps play.
 
+Recent versions of macOS publish one AirPlay output, for the receiver chosen in Control Center, and normally only while it is the Mac's sound output. CenterField saves it as this Mac's AirPlay output, so a mix and its room come back when the receiver reconnects. A room measured with a microphone follows the delay the receiver reports on each connection. [AirPlay and theater checks](docs/airplay-checks.md) has the measurements and what macOS does not allow.
+
 ## Set up a room
 
 1. Press **⌘R** and select the source and speakers. **All desktop audio** includes the system mix and separate apps. Use **Everywhere** for stereo in several rooms or choose a theater layout. Hover over a suggested layout to preview where the new channels would go.

@@ -4,6 +4,8 @@ import Foundation
 public struct Levels: Equatable, Sendable {
     public var peaks: [UUID: Float] = [:]
     public var channels: [UUID: [Float]] = [:]
+    /// The peak of each channel a source delivers, before any cable.
+    public var sourceChannels: [UUID: [Float]] = [:]
     public var blocks: UInt64 = 0
     public var late: UInt64 = 0
     public var underruns: UInt64 = 0
@@ -199,7 +201,10 @@ public final class FieldKernel {
         var value = Levels()
         value.blocks = cf_blocks(raw)
         value.late = cf_late(raw)
-        for (i, s) in field.sources.enumerated() { value.peaks[s.id] = cf_level(raw, 0, Int32(i), -1) }
+        for (i, s) in field.sources.enumerated() {
+            value.peaks[s.id] = cf_level(raw, 0, Int32(i), -1)
+            value.sourceChannels[s.id] = (0 ..< s.channels).map { cf_level(raw, 0, Int32(i), Int32($0)) }
+        }
         for (i, p) in field.paths.enumerated() {
             let empty = p.mapping?.isEmpty ?? false
             value.peaks[p.id] = empty ? 0 : cf_level(raw, 1, Int32(i), -1)

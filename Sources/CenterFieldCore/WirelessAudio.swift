@@ -58,6 +58,11 @@ public enum AirPlay {
         var evidence = hardwareUID + "\u{0}" + name
         if let source, source != 0 {
             evidence += "\u{0}source-\(source)"
+        } else if let route = systemRoute(hardwareUID) {
+            // Newer systems publish one AirPlay output, for the receiver chosen
+            // in Control Center, and give it a new UID on every connection. It
+            // names no receiver, so it is saved as this Mac's AirPlay output.
+            evidence = route + "\u{0}system-route"
         } else if ["", "airplay", "airplay output", "airplay audio", "airplay device", hardwareUID.lowercased()]
             .contains(name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) {
             // A generic output with no receiver identifier is safe only for
@@ -65,6 +70,15 @@ public enum AirPlay {
             evidence += "\u{0}session-\(session)-\(object)"
         }
         return "airplay:" + key(for: evidence)
+    }
+
+    /// The part of a system AirPlay route's UID that stays the same between
+    /// connections: "<sender UUID>-<connection number>-Audio" gives the UUID.
+    static func systemRoute(_ hardwareUID: String) -> String? {
+        let parts = hardwareUID.split(separator: "-", omittingEmptySubsequences: false)
+        guard parts.count == 7, parts[6] == "Audio", !parts[5].isEmpty, parts[5].allSatisfy(\.isNumber),
+              let sender = UUID(uuidString: parts[0 ..< 5].joined(separator: "-")) else { return nil }
+        return sender.uuidString
     }
 
     static func receiverName(_ id: AudioObjectID, source sourceID: UInt32?, fallback: String) -> String {

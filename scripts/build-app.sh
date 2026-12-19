@@ -43,8 +43,8 @@ cat > "$CONTENTS/Info.plist" <<PLIST
 <key>CFBundleDisplayName</key><string>$NAME</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.3.2</string>
-<key>CFBundleVersion</key><string>16</string>
+<key>CFBundleShortVersionString</key><string>1.3.3</string>
+<key>CFBundleVersion</key><string>17</string>
 <key>NSHumanReadableCopyright</key><string>© 2026 Quinn O’Donnell</string>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>LSApplicationCategoryType</key><string>public.app-category.music</string>

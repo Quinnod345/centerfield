@@ -143,13 +143,27 @@ extension Inventory {
         }
         // Device estimates follow reported latency changes as one group.
         // Partial connections and measured or hand-edited rooms keep their
-        // corrections until the listener deliberately recalibrates.
+        // corrections until the listener deliberately recalibrates. The one
+        // exception is a measured AirPlay output, below.
         if let room = result.room, !room.speakers.isEmpty,
            room.speakers.allSatisfy({ result.output($0.output)?.timing($0.channel).basis == .device }),
            let estimate = try? TimingPlan.estimated(for: room, in: result, inventory: self),
            room.speakers.contains(where: { result.output($0.output)?.timing($0.channel) != estimate.corrections[$0.address] }),
            let adjusted = try? estimate.applying(to: result) {
             result = adjusted
+        }
+        // AirPlay reports a different delay each time it connects, and a
+        // speaker timed by microphone arrives later or sooner by that same
+        // difference. Follow it, so a measured room stays in step.
+        if let room = result.room {
+            var later = [SpeakerAddress: Double]()
+            for speaker in room.speakers {
+                guard let output = result.output(speaker.output), let live = device(for: output), live.isAirPlay,
+                      let now = live.latencyMS, now.isFinite,
+                      let then = output.timing(speaker.channel).reportedMS, abs(now - then) >= 0.25 else { continue }
+                later[speaker.address] = now - then
+            }
+            if !later.isEmpty, let followed = try? TimingPlan.following(later, room: room, in: result) { result = followed }
         }
         return result
     }

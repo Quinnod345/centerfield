@@ -15,7 +15,8 @@ struct RoomMeasurementView: View {
 
     private var instructions: String {
         let purpose = editor.checking ? "check your corrections" : "measure timing and level"
-        let time = duration(checking: editor.checking).map { " in about \(Int(ceil($0))) seconds" } ?? ""
+        // A faint speaker's extra sweeps are not part of this estimate. The countdown below has them.
+        let time = editor.listeningAgain ? "" : duration(checking: editor.checking).map { " in about \(Int(ceil($0))) seconds" } ?? ""
         return "Two soft sweeps per speaker \(purpose)\(time)."
     }
 
@@ -126,11 +127,16 @@ struct RoomMeasurementView: View {
 
     private var progress: some View {
         VStack(alignment: .leading, spacing: 12) {
-            LabelPlate(editor.cancelling ? "Stopping" : "Measuring")
+            LabelPlate(editor.cancelling ? "Stopping" : editor.listeningAgain ? "Listening again" : "Measuring")
             Text(editor.sounding?.role.displayName ?? (editor.progress >= 1 ? "Checking signals…" : "Preparing…"))
                 .font(.system(size: 17, weight: .semibold))
             if let item = editor.sounding, let name = editor.draft.output(item.output)?.name {
                 Text("\(name) · Channel \(item.channel + 1)").font(.system(size: 12)).foregroundStyle(Ink.label)
+            }
+            if editor.listeningAgain, !editor.cancelling {
+                Text("This speaker is faint from here. It is swept again, louder, to be sure.")
+                    .font(.system(size: 12)).lineSpacing(2).foregroundStyle(Ink.label)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             GeometryReader { proxy in
                 Recess(radius: 4)
@@ -141,10 +147,8 @@ struct RoomMeasurementView: View {
             HStack {
                 Text(String(format: "%.0f%%", editor.progress * 100))
                 Spacer()
-                if !editor.cancelling, editor.progress > 0, editor.progress < 1,
-                   let total = duration(checking: editor.checking) {
-                    let seconds = Int(ceil(total * (1 - editor.progress)))
-                    Text("\(seconds) s left").foregroundStyle(Ink.label)
+                if !editor.cancelling, editor.progress > 0, editor.progress < 1, editor.secondsLeft > 0 {
+                    Text("\(Int(ceil(editor.secondsLeft))) s left").foregroundStyle(Ink.label)
                 }
             }.font(Ink.mono(12))
         }.accessibilityElement(children: .combine)

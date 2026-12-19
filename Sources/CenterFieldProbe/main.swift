@@ -355,6 +355,14 @@ do {
     case "audible" where args.count >= 3:
         try checkAudible(args[2], seconds: args.count > 3 ? Int(args[3]) ?? 12 : 12, gainDB: args.count > 4 ? Float(args[4]) ?? -12 : -12)
     case "seat" where args.count >= 3: try checkSeat(Array(args[2...].prefix(2)))
+    case "follow" where args.count == 3: try checkFollow(args[2])
+    case "ear" where args.count == 4: try recordEar(seconds: Double(args[2]) ?? 10, to: args[3])
+    case "theater" where args.count >= 3: try checkTheater(sink: args[2], seconds: args.count > 3 ? Int(args[3]) ?? 20 : 20)
+    case "channels" where args.count >= 4: try checkChannels(seconds: Int(args[2]) ?? 20, sends: Array(args[3...]))
+    case "survey" where args.count >= 3:
+        // The last word may be a number of rounds.
+        let rounds = args.count > 3 ? Int(args[args.count - 1]) : nil
+        try checkSurvey(Array((rounds == nil ? args[2...] : args[2 ..< args.count - 1]).prefix(2)), rounds: rounds ?? 6)
     case "monitor": try listenToFixture()
     case "two-inputs", "two-inputs-built-in":
         try checkContinuousPublication(builtIn: args[1] == "two-inputs-built-in",
@@ -374,7 +382,7 @@ do {
             throw FieldError("Invalid test writer arguments.")
         }
         try generator(hz, parent: pid)
-    default: throw FieldError("Use CenterFieldProbe room, arrival, ticks, outputs, audible <output>, heard <output>, seat <output> [output], live, clients, recovery, two-inputs or two-inputs-built-in.")
+    default: throw FieldError("Use CenterFieldProbe room, arrival, ticks, outputs, audible <output>, heard <output>, seat <output> [output], follow <saved room>, ear <seconds> <file>, theater <quiet output> [seconds], channels <seconds> [from=<pass-through device>] <output=position,position+delay ms>..., survey <output> [output] [rounds], live, clients, recovery, two-inputs or two-inputs-built-in.")
     }
 } catch {
     FileHandle.standardError.write(Data("FAIL · \(error.localizedDescription)\n".utf8))

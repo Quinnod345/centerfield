@@ -42,6 +42,10 @@ private enum RoomPass: Sendable {
     private var verifiedDevices: [AudioDeviceSummary] = []
     @Published private(set) var progress: Double = 0
     @Published private(set) var sounding: RoomSpeaker?
+    /// True while a faint speaker is swept again, louder.
+    @Published private(set) var listeningAgain = false
+    /// Seconds of sweeping left in the pass that is playing.
+    @Published private(set) var secondsLeft: Double = 0
     @Published private(set) var cancelling = false
     @Published private(set) var connecting: String?
     private var measurement: Task<Void, Never>?
@@ -568,6 +572,8 @@ private enum RoomPass: Sendable {
                 checking = false
                 model.cancelMeasurement = nil
                 sounding = nil
+                listeningAgain = false
+                secondsLeft = 0
                 measurement = nil
                 cancelling = false
             }
@@ -581,6 +587,8 @@ private enum RoomPass: Sendable {
                         guard let self, self.model.measuring, !self.cancelling else { return }
                         self.sounding = report.speaker
                         self.progress = report.completed
+                        self.listeningAgain = report.again
+                        self.secondsLeft = report.secondsLeft
                     }
                 }
                 let worker = Task.detached(priority: .userInitiated) { () throws -> RoomPass in
@@ -620,12 +628,15 @@ private enum RoomPass: Sendable {
             checking = check
             sounding = room.speakers[room.speakers.count / 2]
             progress = 0.5
+            secondsLeft = (RoomMeasurement.duration(of: room, outputs: draft.included, inventory: model.inventory,
+                                                    corrected: check) ?? 0) * 0.5
             model.measuring = true
             measurement = Task {
                 try? await Task.sleep(for: .seconds(30))
                 model.measuring = false
                 checking = false
                 sounding = nil
+                secondsLeft = 0
                 measurement = nil
                 cancelling = false
             }

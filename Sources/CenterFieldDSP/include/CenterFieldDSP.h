@@ -61,6 +61,9 @@ bool cf_realtime(CFStudio *);
 bool cf_spectrum(CFStudio *, int stage, int slot, int channel, uint32_t owner, float *db, int bins);
 // A temporary measurement session has one capture stream and never routes
 // the microphone to an output. Queue all segments before starting its clock.
+// A faint speaker is swept several times, so a session holds more segments
+// than a room has speakers.
+enum { CFMaxProbes = 64 };
 bool cf_probe_segment(CFStudio *, int output, int channel, int inputChannel,
                       const float *signal, int samples, int tail);
 int cf_probe_position(CFStudio *);

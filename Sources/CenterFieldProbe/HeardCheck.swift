@@ -312,3 +312,19 @@ func riseOffset(window: Int) -> Double {
     print(String(format: "RESULT · %@ · loudest %+.1f dB over the room · %@", device.name, best,
                  best >= 6 ? "the microphone hears it" : "the microphone does not hear it"))
 }
+
+/// Record this Mac's microphone to a file of 32-bit floats at 48 kHz and print
+/// the uptime of its first frame. It plays nothing. It is for timing a sound
+/// that something else is sending, such as a speaker fed outside the mixer.
+@MainActor func recordEar(seconds: Double, to file: String) throws {
+    guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
+        throw FieldError("The microphone is not authorized for the probe. No permissions changed.")
+    }
+    guard let mic = try system.defaultInputDevice else { throw FieldError("No default input.") }
+    let ear = try RoomEar(mic)
+    Thread.sleep(forTimeInterval: seconds)
+    let heard = ear.take()
+    try heard.samples.withUnsafeBufferPointer { Data(buffer: $0) }.write(to: URL(fileURLWithPath: file))
+    print(String(format: "Recorded · %d frames from %@ · first frame at uptime %.6f s · microphone delay %.2f ms",
+                 heard.samples.count, ear.name, heard.time(0), ear.latency * 1000))
+}
